@@ -1,3 +1,5 @@
+"use client";
+
 import { Project, ProjectStatus, CompanyCategory } from "@/types/project";
 import {
   Card,
@@ -10,10 +12,10 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Calendar, Mail, Phone, User } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 interface ProjectCardProps {
   project: Project;
-  onView?: (project: Project) => void;
 }
 
 const STATUS_COLORS: Record<ProjectStatus, string> = {
@@ -49,7 +51,13 @@ const formatDate = (dateString: string): string => {
   });
 };
 
-export function ProjectCard({ project, onView }: ProjectCardProps) {
+export function ProjectCard({ project }: ProjectCardProps) {
+  const router = useRouter();
+
+  const handleViewDetails = () => {
+    router.push(`/projects/${project.id}`);
+  };
+
   return (
     <Card className="hover:shadow-lg transition-shadow duration-200">
       <CardHeader>
@@ -103,11 +111,9 @@ export function ProjectCard({ project, onView }: ProjectCardProps) {
             By {project.creator_name}
           </span>
         )}
-        {onView && (
-          <Button variant="outline" size="sm" onClick={() => onView(project)}>
-            View Details
-          </Button>
-        )}
+        <Button variant="outline" size="sm" onClick={handleViewDetails}>
+          View Details
+        </Button>
       </CardFooter>
     </Card>
   );
