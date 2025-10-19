@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ProjectCard } from "@/components/projects/project-card";
+import { CreateProjectDialog } from "@/components/projects/create-project-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -19,9 +20,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { projectsApi, usersApi } from "@/lib/api";
+import { projectsApi, usersApi, companiesApi } from "@/lib/api";
 import { Project, ProjectStatus, CompanyCategory } from "@/types/project";
 import { User } from "@/types/user";
+import { Company } from "@/types/company";
 import { getCurrentUser, isBuilder } from "@/lib/auth";
 import { Search, Plus } from "lucide-react";
 
@@ -39,6 +41,9 @@ export default function ProjectsPage() {
   // Users for dropdowns
   const [users, setUsers] = useState<User[]>([]);
 
+  // Company data
+  const [company, setCompany] = useState<Company | null>(null);
+
   // Impersonation - which user we're acting as
   const [impersonatedUserId, setImpersonatedUserId] = useState<number | "all">("all");
 
@@ -53,6 +58,9 @@ export default function ProjectsPage() {
   // Selected project for details
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
+  // Create project dialog
+  const [createDialogOpen, setCreateDialogOpen] = useState(false);
+
   // Get filtered users based on impersonated user's company
   const filteredUsers = users.filter((user) => {
     if (impersonatedUserId === "all") {
@@ -64,6 +72,7 @@ export default function ProjectsPage() {
 
   useEffect(() => {
     fetchUsers();
+    fetchCompany();
   }, []);
 
   // Reset creator filter when impersonated user changes
@@ -81,6 +90,17 @@ export default function ProjectsPage() {
       setUsers(response.items);
     } catch (err) {
       console.error("Failed to fetch users:", err);
+    }
+  };
+
+  const fetchCompany = async () => {
+    try {
+      if (currentUser.company_id) {
+        const companyData = await companiesApi.fetchCompany(currentUser.company_id);
+        setCompany(companyData);
+      }
+    } catch (err) {
+      console.error("Failed to fetch company:", err);
     }
   };
 
@@ -159,7 +179,7 @@ export default function ProjectsPage() {
               </SelectContent>
             </Select>
           </div>
-          <Button>
+          <Button onClick={() => setCreateDialogOpen(true)}>
             <Plus className="mr-2 h-4 w-4" /> New Project
           </Button>
         </div>
@@ -369,6 +389,18 @@ export default function ProjectsPage() {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Create Project Dialog */}
+      <CreateProjectDialog
+        open={createDialogOpen}
+        onOpenChange={setCreateDialogOpen}
+        currentUser={currentUser}
+        users={users}
+        company={company}
+        onProjectCreated={() => {
+          fetchProjects(); // Refresh projects list
+        }}
+      />
     </div>
   );
 }

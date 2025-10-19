@@ -1,5 +1,6 @@
 import { Project, ProjectListResponse, ProjectStatus, CompanyCategory } from "@/types/project";
 import { User, UserListResponse } from "@/types/user";
+import { Company, CompanyListResponse } from "@/types/company";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
@@ -121,6 +122,39 @@ export const usersApi = {
 
     if (!response.ok) {
       throw new Error(`Failed to fetch users: ${response.statusText}`);
+    }
+
+    return response.json();
+  },
+};
+
+export const companiesApi = {
+  /**
+   * Fetch companies list
+   */
+  async fetchCompanies(): Promise<CompanyListResponse> {
+    const url = `${API_BASE_URL}/companies?page_size=100`; // Get all companies
+    const response = await fetch(url, {
+      cache: "no-store",
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch companies: ${response.statusText}`);
+    }
+
+    return response.json();
+  },
+
+  /**
+   * Fetch a single company by ID
+   */
+  async fetchCompany(id: number): Promise<Company> {
+    const response = await fetch(`${API_BASE_URL}/companies/${id}`, {
+      cache: "no-store",
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch company: ${response.statusText}`);
     }
 
     return response.json();
